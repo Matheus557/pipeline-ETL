@@ -1,0 +1,19 @@
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: postgres_etl
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: etl_db
+    ports:
+      - "5432:5432"
+
+  etl:
+    build: .
+    container_name: etl_pipeline
+    depends_on:
+      - postgres
+    volumes:
+      - ./app:/app/app
