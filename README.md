@@ -48,6 +48,7 @@ Exemplos:
 
 ## 📂 Estrutura do Projeto
 
+```text
 etl-pipeline/
 ├── app/
 │ ├── bronze/
@@ -61,6 +62,7 @@ etl-pipeline/
 ├── docker-compose.yml
 ├── Dockerfile
 └── requirements.txt
+```
 
 ## Como Executar
 
