@@ -1,18 +1,66 @@
-# Pipeline ETL com Python v1.0
+# 📦 Data Pipeline com Arquitetura Medalhão (v2.0)
 
-Este projeto implementa um pipeline simples de **ETL (Extract, Transform, Load)** utilizando Python.
+Este projeto implementa um pipeline de dados utilizando a arquitetura **Medallion (Bronze, Silver, Gold)** com Python.
 
-O pipeline lê um conjunto de dados em formato CSV, realiza transformações e carrega os dados em um banco **PostgreSQL**.
-Toda a aplicação está **dockerizada**, portanto não é necessário instalar dependências manualmente.
+O pipeline processa múltiplos arquivos CSV, realiza limpeza, padronização e gera métricas de negócio prontas para análise.
 
-## Tecnologias Utilizadas
+Toda a aplicação está **dockerizada**, permitindo execução simples sem necessidade de instalar dependências manualmente.
 
-* Python
-* Pandas
-* SQLAlchemy
-* PostgreSQL
-* Unidecode
-* Docker
+---
+
+## 🧠 Arquitetura
+
+O projeto segue o padrão de camadas:
+
+### 🥉 Bronze (Raw Data)
+- Ingestão dos dados brutos a partir de arquivos CSV
+- Dados armazenados sem transformação
+- Estrutura organizada por data
+
+### 🥈 Silver (Clean Data)
+- Limpeza e padronização dos dados
+- Tratamento de valores nulos
+- Conversão de tipos (datas, números)
+- Remoção de duplicados
+- Aplicação de regras específicas (ex: normalização de geolocalização)
+
+### 🥇 Gold (Business Data)
+- Criação de métricas de negócio
+- Junção entre múltiplas tabelas
+- Agregações e cálculos analíticos
+
+Exemplos:
+- Faturamento por pedido
+- Faturamento por mês
+
+---
+
+## ⚙️ Tecnologias Utilizadas
+
+- Python
+- Pandas
+- PyArrow (Parquet)
+- PostgreSQL (infra disponível)
+- Docker
+- Unidecode
+
+---
+
+## 📂 Estrutura do Projeto
+
+etl-pipeline/
+├── app/
+│ ├── bronze/
+│ ├── silver/
+│ ├── gold/
+│ ├── load/
+│ ├── config/
+│ └── main.py
+│
+├── data/
+├── docker-compose.yml
+├── Dockerfile
+└── requirements.txt
 
 ## Como Executar
 
@@ -37,45 +85,30 @@ docker compose up --build
 O Docker irá:
 
 * criar o container da aplicação
-* criar o container do PostgreSQL
+* criar o container do (PostgreSQL preparado para futuras integrações)
 * instalar automaticamente todas as dependências
-* executar o pipeline ETL
+* executar o pipeline de dados (Bronze → Silver → Gold)
 
-## Etapas do Pipeline
+## 🔄 Fluxo do Pipeline
 
-**Extract (Extração)**
-Lê os dados de um arquivo CSV.
+O pipeline segue o padrão Medallion:
 
-**Transform (Transformação)**
-
-* Limpa e padroniza os dados
-* Trata valores ausentes
-* Remove registros duplicados
-
-**Load (Carga)**
-Carrega os dados processados no banco **PostgreSQL**.
+1. **Bronze** → ingestão dos dados brutos (CSV)
+2. **Silver** → limpeza, padronização e tratamento
+3. **Gold** → geração de métricas e dados analíticos
 
 ## Para Testes
 
 Caso queira editar o código e executar o pipeline novamente:
 
-1. Abra o arquivo `Dockerfile`
-2. Comente a linha abaixo:
-
+```bash
+docker compose up --build
 ```
-CMD ["python", "app/main.py"]
-```
-
-3. E descomente a linha:
-
-```
-CMD ["tail", "-f", "/dev/null"]
-```
-
-Isso manterá o container em execução sem rodar o pipeline automaticamente.
-
-Depois disso, execute o pipeline manualmente com o comando:
 
 ```bash
-docker compose exec etl python app/main.py
+docker compose exec etl bash
+```
+
+```bash
+python main.py
 ```
